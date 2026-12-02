@@ -32,8 +32,9 @@ module.exports = async (req, res) => {
   function isAdmin() {
     if (!ADMIN) return false;
     const auth = req.headers.authorization || "";
-    const token = auth.replace(/^Bearer\s+/i, "");
-    return token && token === ADMIN;
+    // trim() evita falha por espaço sobrando ao colar a senha na Vercel ou no site
+    const token = auth.replace(/^Bearer\s+/i, "").trim();
+    return !!token && token === String(ADMIN).trim();
   }
 
   try {
@@ -90,6 +91,9 @@ module.exports = async (req, res) => {
 
     res.status(405).json({ error: "method_not_allowed" });
   } catch (e) {
-    res.status(500).json({ error: "server_error" });
+    const msg = e && e.message ? e.message : String(e);
+    console.error("responses_api_error", req.method, msg);
+    // O detalhe do erro só é devolvido para quem já provou ser administrador.
+    res.status(500).json({ error: "server_error", detail: isAdmin() ? msg : undefined });
   }
 };

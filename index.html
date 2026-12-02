@@ -414,7 +414,7 @@
       api("/api/responses", { auth: true }).then(function (r) {
         btn.disabled = false; btn.textContent = "Entrar";
         if (r.status === 401) { adminKey = ""; err.textContent = "Senha incorreta."; pw.select(); return; }
-        if (!r.ok) { err.textContent = "Não foi possível entrar agora. Tente novamente em instantes."; return; }
+        if (!r.ok) { adminKey = ""; err.textContent = "Não foi possível entrar agora (erro " + r.status + (r.data && (r.data.detail || r.data.error) ? ": " + (r.data.detail || r.data.error) : "") + ")."; return; }
         state.resp = (r.data.items || []).map(function (x) { x.perfil = x.perfil || profileKey(x.pl); return x; });
         state.loaded = true; state.dbErr = "";
         state.mode = "admin"; state.tab = "acomp"; render(); startPoll();
