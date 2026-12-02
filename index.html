@@ -334,12 +334,15 @@
 
   /* ---------- API ---------- */
   var adminKey = "";
+  // As respostas ficam no Supabase, atrás desta função (a senha do admin é conferida lá, nunca aqui).
+  var API_BASE = "https://yetaxgnarbykcwfpwtzu.supabase.co/functions/v1/quiz-responses";
   function api(path, opts) {
     opts = opts || {};
     var headers = opts.headers || {};
     if (opts.auth) headers["Authorization"] = "Bearer " + adminKey;
     if (opts.body) headers["Content-Type"] = "application/json";
-    return fetch(path, { method: opts.method || "GET", headers: headers, body: opts.body ? JSON.stringify(opts.body) : undefined })
+    var url = API_BASE + String(path).replace("/api/responses", "");
+    return fetch(url, { method: opts.method || "GET", headers: headers, body: opts.body ? JSON.stringify(opts.body) : undefined })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, data: j }; }); });
   }
 
